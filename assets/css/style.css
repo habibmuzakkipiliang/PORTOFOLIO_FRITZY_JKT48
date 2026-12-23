@@ -747,6 +747,59 @@ section { padding: var(--section-y) 0; position: relative; }
 .to-top.show { opacity: 1; visibility: visible; transform: translateY(0); }
 
 /* ------------------------------------------------------------------
+   8b. UTILITY CLASSES — menggantikan inline style agar MEDIA QUERY
+       dapat menimpa nilai (inline style punya specificity tertinggi).
+       Semua ukuran memakai clamp() → sudah responsif otomatis.
+   ------------------------------------------------------------------ */
+
+/* Tipografi ukuran responsif */
+.fs-150 { font-size: clamp(1.25rem, 3vw, 1.5rem); }
+.fs-135 { font-size: clamp(1.12rem, 2.6vw, 1.35rem); }
+.fs-120 { font-size: clamp(1rem, 2.2vw, 1.2rem); }
+.fs-115 { font-size: clamp(1rem, 2vw, 1.15rem); }
+.fs-110 { font-size: clamp(.95rem, 1.8vw, 1.1rem); }
+.fs-100 { font-size: clamp(.92rem, 1.6vw, 1rem); }
+.fs-096 { font-size: clamp(.88rem, 1.5vw, .96rem); }
+.fs-095 { font-size: clamp(.86rem, 1.4vw, .95rem); }
+.fs-092 { font-size: clamp(.84rem, 1.3vw, .92rem); }
+.fs-088 { font-size: clamp(.8rem, 1.2vw, .88rem); }
+.fs-086 { font-size: clamp(.78rem, 1.1vw, .86rem); }
+.fs-082 { font-size: clamp(.74rem, 1vw, .82rem); }
+
+/* Font display italic (untuk kutipan & aksen) */
+.font-display-italic { font-family: var(--font-display); font-style: italic; }
+
+/* Warna teks presisi */
+.text-soft { color: var(--text-soft); }
+.text-mute { color: var(--text-mute); }
+
+/* Latar seksi alternatif */
+.section-alt { background: var(--bg-2); }
+
+/* Garis pemisah lunak */
+.hr-soft { border-color: var(--border) !important; }
+
+/* Divider emas — garis kanan (gradient terbalik) */
+.divider-gold .div-right { background: linear-gradient(270deg, var(--gold), transparent); }
+
+/* Eyebrow rata tengah */
+.eyebrow.center { justify-content: center; }
+
+/* Kartu dengan teks rata tengah */
+.card-center { text-align: center; }
+
+/* Label uppercase tipis */
+.label-upper {
+  font-size: clamp(.8rem, 1.1vw, .86rem);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+/* Link menu mobile tanpa border bawah */
+.mobile-menu a.no-border { border-bottom: 0; }
+
+/* ------------------------------------------------------------------
    9. ANIMASI REVEAL
    ------------------------------------------------------------------ */
 .reveal { opacity: 0; transform: translateY(28px); transition: opacity .85s var(--ease), transform .85s var(--ease); will-change: opacity, transform; }
