@@ -129,6 +129,11 @@ html {
   scrollbar-gutter: stable;
   /* Mencegah efek bouncing tepi yang mengganggu pada mobile */
   overscroll-behavior-y: none;
+  /* Potong luberan horizontal di akar halaman: margin negatif grid Bootstrap
+     (.row g-5 / g-4) melampaui tepi container sehingga halaman bisa "ditarik"
+     ke samping. `clip` (bukan hidden) dipakai agar tidak membentuk scroll
+     container baru, sehingga gulir vertikal & navbar fixed tetap normal. */
+  overflow-x: clip;
 }
 
 @supports (scrollbar-gutter: stable both-edges) {
@@ -309,6 +314,15 @@ section { padding: var(--section-y) 0; position: relative; }
   box-shadow: var(--shadow-sm);
 }
 
+/* `.container-x` di dalam navbar adalah flex item dari `.site-nav`. Tanpa
+   `min-width: 0`, lebar min-content isi navbar menang atas `width` yang
+   ditetapkan sehingga container melebar melewati tepi layar (navbar
+   tampak bergeser ke kanan). */
+.site-nav > .container-x {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
 .brand { display: flex; align-items: center; gap: .75rem; }
 .brand-mark {
   width: 42px; height: 42px; flex: none;
@@ -407,11 +421,15 @@ section { padding: var(--section-y) 0; position: relative; }
   opacity: 0; visibility: hidden;
   transition: opacity .4s var(--ease), visibility .4s var(--ease);
   z-index: 1028;
+  /* Blokir gulir latar yang dimulai dari area backdrop (sentuh) */
+  touch-action: none;
 }
 .nav-scrim.show { opacity: 1; visibility: visible; }
 
-/* Kunci gulir latar saat menu mobile terbuka */
-body.menu-open { overflow: hidden; }
+/* PENTING: menu mobile TIDAK mengunci gulir dengan overflow:hidden pada
+   body/html, karena menghilangkan scrollbar membuat seluruh halaman
+   bergeser horizontal (kanan-kiri). Penahanan gulir latar ditangani
+   lewat overscroll-behavior pada menu + touch-action pada backdrop. */
 /* Beri latar kaca pada navbar saat menu terbuka agar tidak tembus backdrop */
 body.menu-open .site-nav {
   background: var(--surface-glass);
@@ -435,6 +453,8 @@ body.menu-open .site-nav {
   max-height: calc(100svh - var(--nav-h));
   max-height: calc(100dvh - var(--nav-h));
   overflow-y: auto;
+  /* Cegah gulir di dalam menu merembet ke halaman di belakang */
+  overscroll-behavior: contain;
   visibility: hidden;
   /* Hindari konten meluber secara horizontal */
   -webkit-overflow-scrolling: touch;
