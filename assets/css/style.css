@@ -372,9 +372,52 @@ section { padding: var(--section-y) 0; position: relative; }
 .theme-switch button.active { background: var(--grad-red); color: #fff; box-shadow: var(--shadow-sm); }
 
 .nav-toggle {
+  flex: none;
   border: 1px solid var(--border); background: var(--surface);
-  width: 44px; height: 44px; border-radius: 12px;
+  width: clamp(44px, 11vw, 48px); height: clamp(44px, 11vw, 48px);
+  border-radius: 12px;
   display: grid; place-items: center; cursor: pointer; color: var(--text);
+  transition: background .3s var(--ease), border-color .3s var(--ease), transform .3s var(--ease);
+}
+/* Tiga garis hamburger → berubah menjadi tanda X saat menu terbuka */
+.nav-toggle-box {
+  position: relative; display: block;
+  width: 22px; height: 16px;
+}
+.nav-toggle-box span {
+  position: absolute; left: 0;
+  width: 100%; height: 2px; border-radius: 2px;
+  background: currentColor;
+  transition: top .4s var(--ease), transform .4s var(--ease), opacity .25s var(--ease);
+}
+.nav-toggle-box span:nth-child(1) { top: 0; }
+.nav-toggle-box span:nth-child(2) { top: 7px; }
+.nav-toggle-box span:nth-child(3) { top: 14px; }
+.nav-toggle[aria-expanded="true"] .nav-toggle-box span:nth-child(1) { top: 7px; transform: rotate(45deg); }
+.nav-toggle[aria-expanded="true"] .nav-toggle-box span:nth-child(2) { opacity: 0; transform: scaleX(.3); }
+.nav-toggle[aria-expanded="true"] .nav-toggle-box span:nth-child(3) { top: 7px; transform: rotate(-45deg); }
+.nav-toggle:active { transform: scale(.95); }
+
+/* Lapisan gelap di belakang menu mobile */
+.nav-scrim {
+  position: fixed; inset: 0;
+  background: rgba(10, 6, 7, .45);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+  opacity: 0; visibility: hidden;
+  transition: opacity .4s var(--ease), visibility .4s var(--ease);
+  z-index: 1028;
+}
+.nav-scrim.show { opacity: 1; visibility: visible; }
+
+/* Kunci gulir latar saat menu mobile terbuka */
+body.menu-open { overflow: hidden; }
+/* Beri latar kaca pada navbar saat menu terbuka agar tidak tembus backdrop */
+body.menu-open .site-nav {
+  background: var(--surface-glass);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  border-bottom-color: var(--border);
 }
 
 /* Menu mobile */
@@ -402,7 +445,8 @@ section { padding: var(--section-y) 0; position: relative; }
   color: var(--text-soft); border-bottom: 1px solid var(--border);
   transition: color .3s var(--ease), padding-left .3s var(--ease);
 }
-.mobile-menu a:hover { color: var(--jkt-red); padding-left: .5rem; }
+.mobile-menu a:hover,
+.mobile-menu a.active { color: var(--jkt-red); padding-left: .5rem; }
 /* Hapus border di link terakhir agar rapi */
 .mobile-menu a:last-child { border-bottom: 0; }
 
@@ -733,18 +777,25 @@ section { padding: var(--section-y) 0; position: relative; }
 /* Tombol kembali ke atas */
 .to-top {
   position: fixed;
-  right: max(18px, env(safe-area-inset-right));
-  bottom: max(18px, env(safe-area-inset-bottom));
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
   z-index: 900;
-  width: 48px; height: 48px; border-radius: 50%;
+  width: clamp(44px, 11vw, 52px);
+  height: clamp(44px, 11vw, 52px);
+  border-radius: 50%;
   display: grid; place-items: center; cursor: pointer;
   border: 1px solid var(--border-strong);
   background: var(--surface); color: var(--jkt-red);
   box-shadow: var(--shadow);
   opacity: 0; visibility: hidden; transform: translateY(16px);
-  transition: opacity .4s var(--ease), transform .4s var(--ease), background .3s var(--ease), visibility .4s;
+  transition: opacity .4s var(--ease), transform .4s var(--ease),
+              background .3s var(--ease), color .3s var(--ease), visibility .4s;
 }
+.to-top svg { width: clamp(18px, 4.6vw, 21px); height: auto; }
 .to-top.show { opacity: 1; visibility: visible; transform: translateY(0); }
+.to-top:active { transform: translateY(0) scale(.92); }
+/* Sembunyikan saat menu mobile terbuka agar tidak menutupi menu */
+body.menu-open .to-top { opacity: 0; visibility: hidden; }
 
 /* ------------------------------------------------------------------
    8b. UTILITY CLASSES — menggantikan inline style agar MEDIA QUERY
@@ -981,7 +1032,7 @@ section { padding: var(--section-y) 0; position: relative; }
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  .site-nav.scrolled, .mobile-menu, .float-card {
+  .site-nav.scrolled, body.menu-open .site-nav, .mobile-menu, .float-card {
     -webkit-backdrop-filter: none; backdrop-filter: none;
     background: var(--surface);
   }
@@ -1000,7 +1051,7 @@ section { padding: var(--section-y) 0; position: relative; }
 
 /* Cetak */
 @media print {
-  .site-nav, .to-top, .mobile-menu, .marquee, .theme-switch, .nav-toggle,
+  .site-nav, .to-top, .mobile-menu, .nav-scrim, .marquee, .theme-switch, .nav-toggle,
   .scroll-progress, .ring-gold, .float-card { display: none !important; }
   body::before, body::after { display: none; }
   body { background: #fff; color: #000; min-height: auto; }
