@@ -525,12 +525,18 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
         </button>
       </div>
-      <button class="nav-toggle d-lg-none" id="navToggle" aria-label="Buka menu" aria-expanded="false">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <button class="nav-toggle d-lg-none" id="navToggle" type="button"
+              aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="mobileMenu">
+        <span class="nav-toggle-box" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </span>
       </button>
     </div>
   </div>
 </nav>
+
+<!-- Lapisan gelap di belakang menu mobile (tutup saat diketuk) -->
+<div class="nav-scrim" id="navScrim" aria-hidden="true"></div>
 
 <!-- Menu mobile -->
 <div class="mobile-menu" id="mobileMenu">
@@ -1208,7 +1214,7 @@
 </footer>
 
 <!-- Tombol kembali ke atas -->
-<button class="to-top" id="toTop" aria-label="Kembali ke atas">
+<button class="to-top" id="toTop" type="button" aria-label="Kembali ke atas" title="Kembali ke atas">
   <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
 </button>
 
@@ -1282,16 +1288,36 @@
     /* ---------- 3. MENU MOBILE ---------- */
     var toggle = document.getElementById('navToggle');
     var menu = document.getElementById('mobileMenu');
-    toggle.addEventListener('click', function () {
-      var open = menu.classList.toggle('open');
+    var scrim = document.getElementById('navScrim');
+    var mqDesktop = window.matchMedia('(min-width: 992px)');
+
+    function setMenu(open) {
+      menu.classList.toggle('open', open);
+      if (scrim) scrim.classList.toggle('show', open);
+      document.body.classList.toggle('menu-open', open);
       toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      toggle.setAttribute('aria-label', open ? 'Tutup menu navigasi' : 'Buka menu navigasi');
+    }
+    function closeMenu() { setMenu(false); }
+
+    toggle.addEventListener('click', function () {
+      setMenu(!menu.classList.contains('open'));
     });
+    if (scrim) scrim.addEventListener('click', closeMenu);
     menu.querySelectorAll('a').forEach(function (a) {
-      a.addEventListener('click', function () {
-        menu.classList.remove('open');
-        toggle.setAttribute('aria-expanded', 'false');
-      });
+      a.addEventListener('click', closeMenu);
     });
+    /* Tutup menu dengan tombol Escape */
+    document.addEventListener('keydown', function (e) {
+      if ((e.key === 'Escape' || e.key === 'Esc') && menu.classList.contains('open')) {
+        closeMenu();
+        toggle.focus();
+      }
+    });
+    /* Tutup menu otomatis saat layar membesar ke ukuran desktop */
+    var onDesktop = function (e) { if (e.matches) closeMenu(); };
+    if (mqDesktop.addEventListener) mqDesktop.addEventListener('change', onDesktop);
+    else if (mqDesktop.addListener) mqDesktop.addListener(onDesktop);
 
     /* ---------- 4. ANIMASI REVEAL ---------- */
     var reveals = document.querySelectorAll('.reveal');
@@ -1310,7 +1336,7 @@
     }
 
     /* ---------- 5. SOROTAN MENU AKTIF ---------- */
-    var links = document.querySelectorAll('.nav-links a');
+    var links = document.querySelectorAll('.nav-links a, .mobile-menu a');
     var sections = [];
     links.forEach(function (a) {
       var t = document.querySelector(a.getAttribute('href'));
@@ -1321,8 +1347,9 @@
         entries.forEach(function (en) {
           if (en.isIntersecting) {
             links.forEach(function (l) { l.classList.remove('active'); });
-            var cur = sections.find(function (s) { return s.t === en.target; });
-            if (cur) cur.a.classList.add('active');
+            sections.forEach(function (s) {
+              if (s.t === en.target) s.a.classList.add('active');
+            });
           }
         });
       }, { rootMargin: '-45% 0px -50% 0px' });
